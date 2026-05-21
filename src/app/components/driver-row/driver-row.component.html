@@ -1,0 +1,17 @@
+<button type="button"
+        data-testid="driver-row"
+        (click)="onClick()"
+        class="w-full text-left grid grid-cols-[1fr_120px_2fr_80px] gap-2 items-center p-2 rounded
+               bg-[color-mix(in_srgb,var(--color-border)_30%,transparent)]
+               hover:bg-[color-mix(in_srgb,var(--color-border)_55%,transparent)]
+               focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:ring-offset-0 cursor-pointer">
+  <span class="font-medium">{{ assignment().driver.name }}</span>
+  <app-status-pill [status]="assignment().status" />
+  <div class="text-sm text-[var(--color-muted)]">
+    {{ assignment().latestActivity.message }}
+    @if (assignment().status === 'Withdrawn') {
+      <span class="ml-2">&middot; <app-reason-badge [reason]="withdrawalReason()!" /></span>
+    }
+  </div>
+  <span class="text-xs text-[var(--color-muted)] text-right">{{ shortTime() }}</span>
+</button>

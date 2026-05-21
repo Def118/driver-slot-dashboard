@@ -1,0 +1,51 @@
+<div data-testid="filter-bar" class="flex flex-wrap gap-3 items-end p-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg mb-4">
+  <div class="flex flex-col">
+    <label class="text-xs text-[var(--color-muted)] mb-1">Status</label>
+    <div class="flex gap-1">
+      @for (status of allStatuses; track status) {
+        <button
+          (click)="toggleStatus(status)"
+          [class.bg-blue-600]="filters().statuses.has(status)"
+          class="px-2 py-1 text-xs rounded border border-[var(--color-border)]">
+          {{ status }}
+        </button>
+      }
+    </div>
+  </div>
+  <div class="flex flex-col">
+    <label class="text-xs text-[var(--color-muted)] mb-1">Driver name</label>
+    <input
+      [value]="filters().nameQuery"
+      (input)="setName($any($event.target).value)"
+      placeholder="Search"
+      class="px-2 py-1 text-sm rounded bg-[var(--color-bg)] border border-[var(--color-border)]" />
+  </div>
+  <div class="flex flex-col">
+    <label class="text-xs text-[var(--color-muted)] mb-1">Reason</label>
+    <select
+      (change)="setReason($any($event.target).value)"
+      class="px-2 py-1 text-sm rounded bg-[var(--color-bg)] border border-[var(--color-border)]">
+      <option value="">Any</option>
+      @for (reason of allReasons; track reason) {
+        <option [value]="reason" [selected]="filters().reason === reason">{{ labelFor(reason) }}</option>
+      }
+    </select>
+  </div>
+  <div class="flex flex-col">
+    <label class="text-xs text-[var(--color-muted)] mb-1">From hour</label>
+    <input type="number" min="0" max="23" [value]="filters().timeRange?.fromHour ?? ''" (change)="setFromHour($any($event.target).value)"
+      class="w-16 px-2 py-1 text-sm rounded bg-[var(--color-bg)] border border-[var(--color-border)]" />
+  </div>
+  <div class="flex flex-col">
+    <label class="text-xs text-[var(--color-muted)] mb-1">To hour</label>
+    <input type="number" min="0" max="23" [value]="filters().timeRange?.toHour ?? ''" (change)="setToHour($any($event.target).value)"
+      class="w-16 px-2 py-1 text-sm rounded bg-[var(--color-bg)] border border-[var(--color-border)]" />
+  </div>
+  <label class="flex items-center gap-1 text-sm">
+    <input type="checkbox" [checked]="filters().problematicOnly" (change)="toggleProblematic()" />
+    Problematic only
+  </label>
+  <button (click)="clear()" class="ml-auto px-2 py-1 text-xs rounded border border-[var(--color-border)] hover:bg-[var(--color-border)]">
+    Clear
+  </button>
+</div>

@@ -1,0 +1,144 @@
+<app-modal-shell [open]="open()" [title]="title()" (closed)="closed.emit()">
+  <div data-testid="manage-assignment-modal" class="flex flex-col gap-3">
+    @switch (mode()) {
+      @case (null) {
+        <p class="text-xs text-[var(--color-muted)]">Choose an action for this driver.</p>
+        <div class="flex flex-col gap-2">
+          @if (canWithdraw()) {
+            <button type="button"
+                    data-testid="manage-withdraw"
+                    (click)="selectMode('withdraw')"
+                    class="w-full px-3 py-2 text-sm rounded border border-[var(--color-border)] hover:bg-[var(--color-border)] text-left">
+              Withdraw driver
+            </button>
+          }
+          @if (canCancelWithdrawal()) {
+            <button type="button"
+                    data-testid="manage-cancel"
+                    (click)="selectMode('cancel')"
+                    class="w-full px-3 py-2 text-sm rounded border border-[var(--color-border)] hover:bg-[var(--color-border)] text-left">
+              Cancel withdrawal
+            </button>
+          }
+          @if (canMarkUnavailable()) {
+            <button type="button"
+                    data-testid="manage-mark-unavailable"
+                    (click)="selectMode('mark-unavailable')"
+                    class="w-full px-3 py-2 text-sm rounded border border-[var(--color-border)] hover:bg-[var(--color-border)] text-left">
+              Mark unavailable (off-shift)
+            </button>
+          }
+          @if (canMarkAvailable()) {
+            <button type="button"
+                    data-testid="manage-mark-available"
+                    (click)="selectMode('mark-available')"
+                    class="w-full px-3 py-2 text-sm rounded border border-[var(--color-border)] hover:bg-[var(--color-border)] text-left">
+              Mark available (back on duty)
+            </button>
+          }
+          <button type="button"
+                  data-testid="manage-replace"
+                  (click)="selectMode('replace')"
+                  class="w-full px-3 py-2 text-sm rounded border border-[var(--color-border)] hover:bg-[var(--color-border)] text-left">
+            Replace with another driver
+          </button>
+          <button type="button"
+                  data-testid="manage-add"
+                  (click)="selectMode('add')"
+                  class="w-full px-3 py-2 text-sm rounded border border-[var(--color-border)] hover:bg-[var(--color-border)] text-left">
+            Add another driver
+          </button>
+        </div>
+      }
+      @case ('withdraw') {
+        <label class="block text-xs text-[var(--color-muted)]" for="manage-reason">Reason</label>
+        <select id="manage-reason"
+                data-testid="manage-reason"
+                [value]="reason()"
+                (change)="onReasonChange($any($event.target).value)"
+                class="w-full px-2 py-1 bg-[var(--color-bg)] border border-[var(--color-border)] rounded text-[var(--color-text)]">
+          @for (reason of reasons; track reason) {
+            <option [value]="reason">{{ labelFor(reason) }}</option>
+          }
+        </select>
+        @if (reason() === 'other') {
+          <label class="block text-xs text-[var(--color-muted)]" for="manage-note">Note</label>
+          <input id="manage-note"
+                 data-testid="manage-note"
+                 [value]="note()"
+                 (input)="onNoteChange($any($event.target).value)"
+                 placeholder="Describe the reason"
+                 class="w-full px-2 py-1 bg-[var(--color-bg)] border border-[var(--color-border)] rounded text-[var(--color-text)]" />
+        }
+      }
+      @case ('cancel') {
+        <p class="text-sm text-[var(--color-text)]">Restore this driver to <strong>Available</strong> for this slot?</p>
+      }
+      @case ('mark-unavailable') {
+        <p class="text-sm text-[var(--color-text)]">Mark this driver as <strong>Unavailable</strong> for this slot (off-shift, on break, etc.)?</p>
+      }
+      @case ('mark-available') {
+        <p class="text-sm text-[var(--color-text)]">Bring this driver back to <strong>Available</strong> for this slot?</p>
+      }
+      @case ('replace') {
+        <label class="block text-xs text-[var(--color-muted)]" for="manage-replace-select">Replace with</label>
+        <select id="manage-replace-select"
+                data-testid="manage-replace-select"
+                [value]="toDriverId()"
+                (change)="onDriverChange($any($event.target).value)"
+                class="w-full px-2 py-1 bg-[var(--color-bg)] border border-[var(--color-border)] rounded text-[var(--color-text)]">
+          <option value="">Select driver</option>
+          @for (driver of eligibleDrivers(); track driver.id) {
+            <option [value]="driver.id">{{ driver.name }}</option>
+          }
+        </select>
+        @if (eligibleDrivers().length === 0) {
+          <p class="text-xs text-[var(--color-muted)]">No other drivers available.</p>
+        }
+      }
+      @case ('add') {
+        <label class="block text-xs text-[var(--color-muted)]" for="manage-add-select">Driver to add</label>
+        <select id="manage-add-select"
+                data-testid="manage-add-select"
+                [value]="toDriverId()"
+                (change)="onDriverChange($any($event.target).value)"
+                class="w-full px-2 py-1 bg-[var(--color-bg)] border border-[var(--color-border)] rounded text-[var(--color-text)]">
+          <option value="">Select driver</option>
+          @for (driver of eligibleDrivers(); track driver.id) {
+            <option [value]="driver.id">{{ driver.name }}</option>
+          }
+        </select>
+        @if (eligibleDrivers().length === 0) {
+          <p class="text-xs text-[var(--color-muted)]">All drivers are already assigned to this slot.</p>
+        }
+      }
+    }
+
+    @if (mode() !== null) {
+      <div class="flex justify-between gap-2 pt-2">
+        <button type="button"
+                data-testid="manage-back"
+                (click)="back()"
+                class="px-3 py-1 text-sm rounded border border-[var(--color-border)] hover:bg-[var(--color-border)]">
+          Back
+        </button>
+        <div class="flex gap-2">
+          <button type="button"
+                  (click)="closed.emit()"
+                  class="px-3 py-1 text-sm rounded border border-[var(--color-border)] hover:bg-[var(--color-border)]">
+            Cancel
+          </button>
+          <button type="button"
+                  data-testid="manage-confirm"
+                  (click)="submit()"
+                  [disabled]="!canSubmit()"
+                  [class]="mode() === 'withdraw'
+                    ? 'px-3 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-sm disabled:bg-red-900 disabled:text-red-300'
+                    : 'px-3 py-1 rounded bg-blue-600 text-white text-sm disabled:bg-blue-900 disabled:text-blue-300'">
+            Confirm
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</app-modal-shell>

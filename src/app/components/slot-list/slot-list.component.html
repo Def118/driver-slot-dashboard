@@ -1,0 +1,7 @@
+<div data-testid="slot-list" class="flex flex-col">
+  @for (slot of slots(); track slot.id) {
+    <app-slot-card [slot]="slot"
+                   (addDriverClicked)="addDriverClicked.emit($event)"
+                   (manageAssignmentClicked)="manageAssignmentClicked.emit($event)" />
+  }
+</div>

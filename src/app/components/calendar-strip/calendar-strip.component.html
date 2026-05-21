@@ -1,0 +1,15 @@
+<div data-testid="calendar-strip" class="grid grid-cols-8 gap-2 mb-4">
+  @for (cell of cells(); track cell.iso) {
+    <button
+      (click)="select.emit(cell.date)"
+      [class.bg-blue-600]="cell.isSelected"
+      [class.border-blue-400]="cell.isToday && !cell.isSelected"
+      class="p-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-center hover:bg-[var(--color-border)] relative">
+      <div class="text-xs text-[var(--color-muted)]">{{ short(cell.date) }}</div>
+      <div class="font-medium">{{ cell.date.getDate() }}</div>
+      @if (cell.problemCount > 0) {
+        <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500" [title]="cell.problemCount + ' problems'"></span>
+      }
+    </button>
+  }
+</div>

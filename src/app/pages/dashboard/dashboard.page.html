@@ -1,0 +1,39 @@
+<header class="flex items-center justify-between mb-4">
+  <h1 class="text-xl font-semibold">Driver delivery slots</h1>
+  <button type="button"
+          data-testid="simulate-error-button"
+          title="Force the next fetch to fail, used to demo the error state"
+          (click)="simulateError()"
+          class="px-2 py-1 text-xs rounded border border-[var(--color-border)] text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-border)]">
+    Simulate error
+  </button>
+</header>
+
+<app-calendar-strip [allSlots]="allSlots()" [selectedDay]="selectedDay()" (select)="onSelectDay($event)" />
+<app-kpi-row [slots]="slots()" />
+<app-filter-bar [filters]="filters()" (changed)="onFiltersChanged($event)" />
+
+@if (isLoading()) {
+  <app-loading />
+} @else if (error()) {
+  <app-error [message]="error()!" (retry)="reload()" />
+} @else if (slots().length === 0) {
+  <app-empty [message]="emptyMessage()" />
+} @else {
+  <app-slot-list [slots]="slots()"
+                 (addDriverClicked)="openAssign($event)"
+                 (manageAssignmentClicked)="openManage($event)" />
+}
+
+<app-assign-driver-modal [open]="assignSlot() !== null"
+                         [slot]="assignSlotForModal()"
+                         [drivers]="drivers"
+                         (closed)="closeAssign()"
+                         (assigned)="confirmAssign($event)" />
+
+<app-manage-assignment-modal [open]="manageContext() !== null"
+                             [slot]="manageSlotForModal()"
+                             [assignment]="manageAssignmentForModal()"
+                             [drivers]="drivers"
+                             (closed)="closeManage()"
+                             (applied)="applyManage($event)" />

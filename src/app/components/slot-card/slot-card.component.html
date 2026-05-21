@@ -1,0 +1,33 @@
+<div data-testid="slot-card"
+  class="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg p-3 mb-2"
+  [class]="slot() | coverageClass">
+  <button type="button" class="w-full flex items-center justify-between cursor-pointer" (click)="toggle()">
+    <strong>{{ timeLabel() }}</strong>
+    <span class="text-xs" [class.text-red-300]="problematic()" [class.text-green-300]="!problematic()">
+      {{ coverageLabel() }}
+      @if (problematic()) { &middot; problem }
+    </span>
+  </button>
+  @if (expanded()) {
+    @if (slot().assignments.length === 0) {
+      <p data-testid="empty-slot-hint"
+         class="mt-3 text-sm italic text-[var(--color-muted)]">
+        No drivers assigned to this slot yet. Use Add driver below.
+      </p>
+    } @else {
+      <div class="mt-3 flex flex-col gap-1">
+        @for (assignment of slot().visibleAssignments; track assignment.driver.id) {
+          <app-driver-row [assignment]="assignment" (manageClicked)="onManageAssignment($event)" />
+        }
+      </div>
+    }
+    <div class="mt-3 flex justify-end">
+      <button type="button"
+              data-testid="add-driver-button"
+              (click)="onAddDriver($event)"
+              class="px-2 py-1 text-xs rounded border border-[var(--color-border)] hover:bg-[var(--color-border)] text-[var(--color-text)]">
+        + Add driver
+      </button>
+    </div>
+  }
+</div>

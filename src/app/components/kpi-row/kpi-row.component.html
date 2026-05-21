@@ -1,0 +1,14 @@
+<div class="grid grid-cols-3 gap-3 mb-4">
+  <div class="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg p-3 text-center">
+    <div class="text-xs text-[var(--color-muted)]">SLOTS</div>
+    <strong class="text-lg">{{ slots().length }}</strong>
+  </div>
+  <div class="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg p-3 text-center">
+    <div class="text-xs text-[var(--color-muted)]">COVERAGE</div>
+    <strong class="text-lg text-green-300">{{ coverage() }}%</strong>
+  </div>
+  <div class="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg p-3 text-center">
+    <div class="text-xs text-[var(--color-muted)]">PROBLEMS</div>
+    <strong class="text-lg" [class.text-red-300]="problems() > 0">{{ problems() }}</strong>
+  </div>
+</div>

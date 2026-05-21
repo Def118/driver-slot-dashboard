@@ -1,0 +1,6 @@
+<div data-testid="error-state" class="p-4 rounded-lg bg-[color-mix(in_srgb,var(--color-bad)_15%,transparent)] border border-red-500 flex items-center justify-between">
+  <span class="text-red-200">{{ message() }}</span>
+  <button data-testid="retry-button" (click)="retry.emit()" class="px-3 py-1 text-sm rounded bg-red-700 hover:bg-red-600 text-white">
+    Retry
+  </button>
+</div>
